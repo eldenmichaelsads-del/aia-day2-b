@@ -80,14 +80,16 @@ def _index_knowledge_base():
     """Index OmniTech PDFs into ChromaDB if not already indexed."""
     global _chroma_client, _knowledge_collection
 
-    # Check if ChromaDB already exists with data
-    if CHROMA_PATH.exists():
-        # Temporarily connect to check if already indexed
+    # Probe on disk before touching ChromaDB. Opening a PersistentClient here
+    # caches a System singleton inside chromadb keyed by path; if the indexer
+    # subprocess then wipes and rebuilds the directory, that cached System
+    # becomes stale and the parent reads 0 documents from the rebuilt DB.
+    sqlite_path = CHROMA_PATH / "chroma.sqlite3"
+    if sqlite_path.exists():
         collection = _get_chroma_collection()
         if collection.count() > 0:
             print(f"✅ Knowledge base already indexed ({collection.count()} chunks)")
             return
-        # Reset caches since indexing will recreate the database
         _chroma_client = None
         _knowledge_collection = None
 
@@ -132,7 +134,15 @@ def _index_knowledge_base():
 
         if result.returncode == 0:
             print("✅ Indexing subprocess returned success")
-            # Refresh both client and collection to see subprocess changes
+            # The subprocess wiped and recreated the directory under a new
+            # inode. If we opened a client during the precheck above, chromadb
+            # has cached a stale System for this path; clear it before
+            # re-opening so the new client reads the rebuilt DB.
+            try:
+                from chromadb.api.client import SharedSystemClient
+                SharedSystemClient.clear_system_cache()
+            except Exception as e:
+                print(f"⚠️ Could not clear ChromaDB system cache: {e}")
             _chroma_client = None
             _knowledge_collection = None
             collection = _get_chroma_collection()
