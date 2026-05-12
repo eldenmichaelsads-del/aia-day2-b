@@ -1,7 +1,7 @@
 # Enterprise AI Accelerator Workshop
 ## Day 2 - Part 2 - MCP
 ## Session labs 
-## Revision 1.16 - 04/27/26
+## Revision 1.17 - 05/12/26
 
 **Versions of dialogs, buttons, etc. shown in screenshots may differ from current version used in dev environments**
 
@@ -420,7 +420,7 @@ As you review the differences, note the key components:
 python mcp_server_classification.py
 ```
 
-![Running the MCP server](./images/aia2b14.png?raw=true "Running the MCP server") 
+![Running the MCP server](./images/aia2b17.png?raw=true "Running the MCP server") 
 
 <br><br>
 
